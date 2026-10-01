@@ -52,3 +52,6 @@ Se ejecutaron otra vez las suites de navegador sobre esta entrega: selección JP
 Se reabrieron y renderizaron los PDFs descargados: A4, una imagen por página, márgenes, proporciones completas, cuatro giros, EXIF y transparencia sobre blanco. No se observaron errores JavaScript en las suites.
 
 Estas pruebas son locales en Edge/Chromium automatizado. No equivalen a verificar la integración GitHub/Vercel ni el sitio público: esas comprobaciones están PENDIENTES por falta de sesión Vercel y repositorio accesible. El usuario indicó haber revisado el apartado móvil, pero no hay registro del modelo, navegador, red ni descarga en un teléfono físico. iPhone/Safari real, Android/Chrome real y acceso por datos móviles siguen PENDIENTES. Ver PUBLICAR.md para los pasos exactos.
+
+## Versión 1.1 — 1 de octubre de 2026
+Cambio de versión visible y atribución © 2026 WILLIAM ADRIAN GUERRA MACARENO. Sin cambios en app.js ni pdf.js. El usuario confirmó pruebas en móvil y PC de giro, eliminación, descarga y bloqueo al alcanzar el límite. No especificó modelo de teléfono, navegador ni conexión con datos móviles.

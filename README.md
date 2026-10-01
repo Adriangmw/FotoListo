@@ -1,4 +1,4 @@
-# FotoListo 1.0
+# FotoListo 1.1
 
 Tus fotos, un solo PDF. Sitio estático en español para convertir hasta 15 JPG o PNG en un PDF A4, íntegramente en el navegador.
 
@@ -39,3 +39,4 @@ Fotos, miniaturas, nombres y PDF se procesan solo en memoria del navegador, sin 
 - `PRUEBAS.md`: comprobaciones realizadas y pendientes.
 
 Estado de esta entrega: preparada localmente; no implica que exista un repositorio remoto o despliegue. Consulta el estado de acceso y las pruebas de publicación en PUBLICAR.md.
+
