@@ -15,7 +15,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand" aria-label="FotoListo">Foto<span>Listo</span><span class="brand-spark" aria-hidden="true">✳</span></div>
-      <div class="top-actions"><span class="version">EDICIÓN 1.1</span><button id="theme" class="theme-button" aria-label="Activar modo oscuro" title="Cambiar tema"><span id="theme-icon" aria-hidden="true">☾</span></button></div>
+      <div class="top-actions"><span class="version">EDICIÓN 1.2</span><button id="theme" class="theme-button" aria-label="Activar modo oscuro" title="Cambiar tema"><span id="theme-icon" aria-hidden="true">☾</span></button></div>
     </header>
     <main>
       <section class="intro" aria-labelledby="title">
@@ -31,7 +31,7 @@
             <div class="drop-copy"><strong>Un buen PDF empieza con tus fotos</strong><span class="desktop-tip">Arrástralas aquí o elígelas de tu dispositivo.</span><span class="mobile-tip">Hasta 15 fotos, en el orden que tú quieras.</span></div>
             <button id="choose" class="button primary"><span aria-hidden="true">＋</span> Elegir fotos</button>
             <input id="files" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden>
-            <span class="upload-note">Hasta 15 fotos · Máximo 30 MB por foto</span>
+            <span class="upload-note">Hasta 15 fotos · 30 MB por foto · 80 MB en total<br>Hasta 24 megapíxeles por foto</span>
           </div>
           <p id="list-hint" class="list-hint" hidden>Este será el orden de las páginas.<span class="desktop-tip"> También puedes arrastrar las fotos.</span></p>
           <ol id="photo-list" class="photo-list" aria-label="Fotos en orden de páginas"></ol>
@@ -47,13 +47,21 @@
           <p class="orientation-note">Vertical u horizontal, según cada foto y su giro.</p>
           <button id="generate" class="button primary generate" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg> Crear PDF <span aria-hidden="true">→</span></button>
           <div id="progress-wrap" class="progress-wrap" hidden><label id="progress-label" for="progress">Preparando…</label><progress id="progress" max="100" value="0"></progress></div>
+          <button id="cancel" class="button cancel" type="button" hidden>Cancelar proceso</button>
           <div id="result" class="result" hidden><strong>¡Tu PDF está listo!</strong><span id="result-info"></span><a id="download" class="button download" download>Descargar PDF <span aria-hidden="true">↓</span></a></div>
           <p id="start-hint" class="start-hint">Añade tus fotos para empezar.</p>
           <div class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9S4 17 4 12V6Z"/><path d="m8 12 3 3 5-6"/></svg><p><strong>Solo en tu dispositivo</strong><span>Tus fotos no se suben ni se guardan en un servidor.</span></p></div>
         </aside>
       </div>
     </main>
-    <footer><span class="footer-brand">FotoListo <span>1.1</span></span><span>Menos pasos. Todo junto.</span><small class="copyright">© 2026 WILLIAM ADRIAN GUERRA MACARENO</small></footer>
+    <footer>
+      <span class="footer-brand">FotoListo <span>1.2</span></span><span>Menos pasos. Todo junto.</span>
+      <details class="release-notes">
+        <summary>Actualización reciente <span aria-hidden="true">&gt;</span></summary>
+        <div class="release-content"><strong>Versión 1.2 · 1 de octubre de 2026</strong><ul><li>Más protección al abrir y usar la página.</li><li>Mejor control de imágenes grandes para cuidar la memoria.</li><li>Puedes cancelar el proceso sin perder las fotos ya listas.</li><li>Mensajes más claros si no se puede crear el PDF.</li></ul><p>Tus fotos siguen procesándose solo en tu dispositivo.</p></div>
+      </details>
+      <small class="copyright">© 2026 WILLIAM ADRIAN GUERRA MACARENO</small>
+    </footer>
   </div>
   <noscript>Activa JavaScript en tu navegador para convertir tus fotos en PDF.</noscript>
 </body>

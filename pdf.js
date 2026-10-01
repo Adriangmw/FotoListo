@@ -6,8 +6,8 @@
     constructor() { this.pages = []; this.totalBytes = 0; }
     addPage(jpeg, width, height) {
       if (!(jpeg instanceof Uint8Array) || !width || !height) throw new Error('Página no válida.');
+      if (this.totalBytes + jpeg.byteLength > 40 * 1024 * 1024) throw new Error('El PDF supera el límite de procesamiento de 40 MB. Prueba con menos fotos.');
       this.totalBytes += jpeg.byteLength;
-      if (this.totalBytes > 100 * 1024 * 1024) throw new Error('El PDF es demasiado grande para procesarlo con seguridad. Prueba con menos fotos.');
       this.pages.push({ jpeg, width, height });
     }
     build() {

@@ -2,6 +2,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const photos = [];
+  const MAX_TOTAL_BYTES = 80 * 1048576, MAX_PIXELS = 24_000_000;
+  let cancelled = false;
   let busy = false, sequence = 0, pdfURL = null, dragged = null;
   let session = 0, downloadRequested = false;
   const icons = {
@@ -42,6 +44,9 @@
     return `${value || 'Mis fotos'}.pdf`;
   }
   function sync() {
+    $('cancel').hidden = !busy;
+    $('cancel').disabled = cancelled;
+    $('cancel').textContent = cancelled ? 'Deteniendo…' : 'Cancelar proceso';
     $('count').textContent = `${photos.length} / 15`;
     $('paper-count').textContent = photos.length ? `${photos.length} ${photos.length === 1 ? 'página' : 'páginas'}` : 'Tu próximo PDF';
     $('choose').disabled = busy || photos.length >= 15;
@@ -111,18 +116,20 @@
       }
     }
     if (!width || !height) throw new Error('no es un JPG o PNG válido, o está dañada.');
-    if (width * height > 40_000_000 || width > 16384 || height > 16384) throw new Error('su resolución es demasiado grande. Usa una copia de hasta 40 megapíxeles y 16 384 píxeles por lado.');
+    if (width * height > MAX_PIXELS || width > 16384 || height > 16384) throw new Error('su resolución es demasiado grande. Usa una copia de hasta 24 megapíxeles y 16 384 píxeles por lado.');
   }
   async function decode(file) {
     if ('createImageBitmap' in window) {
       try {
         const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        if (bitmap.width * bitmap.height > MAX_PIXELS || bitmap.width > 16384 || bitmap.height > 16384) { bitmap.close(); throw new Error('Resolución no admitida.'); }
         return { image: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
       } catch { /* Fall back for browsers with partial bitmap support. */ }
     }
     const url = URL.createObjectURL(file), img = new Image();
     try {
       img.src = url; await img.decode();
+      if (img.naturalWidth * img.naturalHeight > MAX_PIXELS || img.naturalWidth > 16384 || img.naturalHeight > 16384) throw new Error('Resolución no admitida.');
       return { image: img, width: img.naturalWidth, height: img.naturalHeight, close: () => { img.src = ''; URL.revokeObjectURL(url); } };
     } catch { URL.revokeObjectURL(url); throw new Error('el navegador no pudo leerla. Puede estar dañada o faltar memoria; prueba con una copia más pequeña.'); }
   }
@@ -147,33 +154,36 @@
   async function addFiles(files) {
     if (busy || !files.length) return;
     const operation = session;
-    busy = true; sync(); message();
+    cancelled = false; busy = true; clearPDF(); sync(); message();
     let added = 0, omitted = 0; const errors = [];
     try {
       for (const [index, file] of Array.from(files).entries()) {
+        if (index >= 15) { omitted = files.length - index; break; }
         if (photos.length >= 15) { omitted = files.length - index; break; }
         progress(Math.round(index / files.length * 100), `Revisando foto ${index + 1} de ${files.length}…`); await pause();
-        if (operation !== session) return;
+        if (operation !== session || cancelled) return;
         let source;
         try {
+          if (photos.reduce((total, photo) => total + photo.file.size, 0) + file.size > MAX_TOTAL_BYTES) throw new Error('la selección supera los 80 MB en total. Quita alguna foto o usa una copia más pequeña.');
           await validate(file);
-          if (operation !== session) return;
+          if (operation !== session || cancelled) return;
           source = await decode(file);
-          if (operation !== session) return;
+          if (operation !== session || cancelled) return;
           const thumb = await raster(source, 0, 240, .8);
-          if (operation !== session) return;
+          if (operation !== session || cancelled) return;
           photos.push({ id: ++sequence, file, thumb: URL.createObjectURL(thumb.blob), width: source.width, height: source.height, rotation: 0 });
           added++;
-        } catch (error) { if (operation !== session) return; errors.push(`${file.name}: ${error.message || 'no se pudo procesar. Prueba con una foto más pequeña.'}`); }
+        } catch (error) { if (operation !== session || cancelled) return; errors.push(`${file.name}: ${error.message || 'no se pudo procesar. Prueba con una foto más pequeña.'}`); }
         finally { source?.close(); }
       }
       if (added) clearPDF();
       const lines = added ? [`${added} ${added === 1 ? 'foto añadida' : 'fotos añadidas'}. Puedes cambiar su orden y girarlas.`] : [];
-      if (omitted) errors.push(`El límite es de 15 fotos. ${omitted} ${omitted === 1 ? 'archivo no se añadió' : 'archivos no se añadieron'}.`);
+      if (omitted) errors.push(`El límite es de 15 fotos; se revisan hasta 15 archivos por selección. ${omitted} ${omitted === 1 ? 'archivo no se añadió' : 'archivos no se añadieron'}.`);
       message([...lines, ...errors], errors.length > 0);
-    } finally { if (operation === session) { busy = false; $('files').value = ''; $('progress-wrap').hidden = true; render(); } }
+    } finally { if (operation === session) { busy = false; $('files').value = ''; $('progress-wrap').hidden = true; if (cancelled) message(['Proceso cancelado. Se conservan las fotos que ya estaban listas.']); render(); } }
   }
   $('choose').addEventListener('click', () => $('files').click());
+  $('cancel').addEventListener('click', () => { if (busy) { cancelled = true; sync(); message(['Deteniendo el proceso. Espera a que termine la imagen actual.']); } });
   $('files').addEventListener('change', event => addFiles(Array.from(event.target.files)));
   $('photo-list').addEventListener('click', event => {
     const button = event.target.closest('button'); if (!button || busy) return;
@@ -212,33 +222,35 @@
   $('generate').addEventListener('click', async () => {
     if (busy || !photos.length) return;
     const operation = session;
-    busy = true; clearPDF(); sync(); message(); const pdf = new window.PhotoPDF();
+    cancelled = false; busy = true; clearPDF(); sync(); message(); let pdf;
     let current = '';
     try {
+      if (typeof window.PhotoPDF !== 'function') throw new Error('No se cargó el generador de PDF. Recarga la página e inténtalo de nuevo.');
+      pdf = new window.PhotoPDF();
       for (let i = 0; i < photos.length; i++) {
         const photo = photos[i]; current = photo.file.name;
         progress(Math.round(i / photos.length * 95), `Preparando página ${i + 1} de ${photos.length}…`); await pause();
-        if (operation !== session) return;
+        if (operation !== session || cancelled) return;
         let source;
         try {
           source = await decode(photo.file);
-          if (operation !== session) return;
+          if (operation !== session || cancelled) return;
           const image = await raster(source, photo.rotation, 3508, .92);
-          if (operation !== session) return;
+          if (operation !== session || cancelled) return;
           const bytes = new Uint8Array(await image.blob.arrayBuffer());
-          if (operation !== session) return;
+          if (operation !== session || cancelled) return;
           pdf.addPage(bytes, image.width, image.height);
         } finally { source?.close(); }
       }
       progress(98, 'Uniendo las páginas…'); await pause();
-      if (operation !== session) return;
+      if (operation !== session || cancelled) return;
       const blob = pdf.build(); pdfURL = URL.createObjectURL(blob);
       $('download').href = pdfURL; $('download').download = filename();
       $('result-info').textContent = `${photos.length} ${photos.length === 1 ? 'página' : 'páginas'} · ${megabytes(blob.size)} · Listo para guardar`;
       $('result').hidden = false; progress(100, 'PDF creado. Pulsa Descargar PDF para guardarlo.');
       message(['¡Listo! Tu PDF está preparado para descargar.']); $('download').focus();
-    } catch (error) { if (operation !== session) return; clearPDF(); message([`No se pudo crear el PDF${current ? ` al procesar «${current}»` : ''}. ${error.message || 'El dispositivo puede haberse quedado sin memoria. Prueba con menos fotos o fotos más pequeñas.'}`], true); $('progress-wrap').hidden = true; }
-    finally { pdf.dispose(); if (operation === session) { busy = false; sync(); } }
+    } catch (error) { if (operation !== session || cancelled) return; clearPDF(); message([`No se pudo crear el PDF${current ? ` al procesar «${current}»` : ''}. ${error.message || 'El dispositivo puede haberse quedado sin memoria. Prueba con menos fotos o fotos más pequeñas.'}`], true); $('progress-wrap').hidden = true; }
+    finally { pdf?.dispose(); if (operation === session) { busy = false; if (cancelled) { clearPDF(); message(['Proceso cancelado. Tus fotos siguen listas para intentarlo de nuevo.']); } sync(); } }
   });
   function setTheme(dark) { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; $('theme-icon').textContent = dark ? '☀' : '☾'; $('theme').setAttribute('aria-label', `Activar modo ${dark ? 'claro' : 'oscuro'}`); }
   setTheme(false);

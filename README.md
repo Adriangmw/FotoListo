@@ -1,42 +1,33 @@
-# FotoListo 1.1
+# FotoListo 1.2
 
-Tus fotos, un solo PDF. Sitio estático en español para convertir hasta 15 JPG o PNG en un PDF A4, íntegramente en el navegador.
+Tus fotos, un solo PDF. Sitio estático: HTML, CSS y JavaScript, sin backend ni dependencias externas.
 
-Esta carpeta contiene la última versión corregida. `index.html`, `styles.css`, `app.js` y `pdf.js` están juntos en la raíz. No hay compilación, instalación de dependencias, backend, variables de entorno ni base de datos. No se cambiaron las funciones ni el diseño al preparar esta entrega.
+Sitio: https://foto-listo.vercel.app/
+Repositorio: https://github.com/Thekrikoso23/FotoListo (privado).
+Vercel publica automáticamente los cambios de main. El código que ejecuta el navegador es público por naturaleza; no contiene secretos.
 
-## Publicar
+## Ejecutar localmente
 
-Sigue **PUBLICAR.md**. Sube el contenido de esta carpeta a la raíz del repositorio, no el ZIP ni la carpeta contenedora. `vercel.json` configura Vercel como sitio estático: preset Other, raíz `./`, salida `.`, sin instalación ni compilación. La integración GitHub → Vercel publicará los siguientes commits de la rama de producción.
-
-## Probar localmente
-
-Con Python instalado, abre una terminal en esta carpeta:
-
-```sh
-python -m http.server 8765 --bind 127.0.0.1
-```
-
-Visita http://127.0.0.1:8765. Detén el servidor con Ctrl+C. No requiere administrador. Abrir `index.html` directamente puede funcionar, pero las restricciones `file://` de algunos navegadores y vistas incrustadas hacen preferible HTTP local.
+Desde esta carpeta: `python -m http.server 8765 --bind 127.0.0.1`
+Abre http://127.0.0.1:8765 y detén con Ctrl+C. No requiere administrador.
+El servidor Python no aplica las cabeceras de vercel.json: compruébalas en la vista previa de Vercel antes de publicar.
 
 ## Uso y límites
 
-Elige fotos, ordénalas con las flechas o arrastrando en computadora, gíralas, elimina las que sobren, escribe el nombre y pulsa Crear PDF → Descargar PDF. Se conserva cada imagen completa en una página A4 con orientación automática y margen de 24 puntos.
+Selecciona JPG/PNG, ordena con flechas (o arrastrando en computadora), gira, elimina y escribe el nombre. Crea y descarga el PDF. Una foto completa por página A4, orientación automática y margen de 24 puntos.
 
-Hasta 30 MB por archivo, 40 megapíxeles y 16 384 píxeles por lado. Las imágenes se procesan secuencialmente y se convierten a JPEG con calidad 92 %, hasta 3508 píxeles en el lado largo. Los PNG transparentes se colocan sobre blanco. No es conversión sin pérdida. Un cierre del navegador por falta de memoria no siempre se puede interceptar.
+Hasta 15 fotos, 30 MiB por archivo, 80 MiB acumulados, 24 megapíxeles por imagen y 16 384 píxeles por lado. La interfaz abrevia MiB como MB. Se revisan hasta 15 archivos por selección. JPEG de salida al 92 %, lado largo de hasta 3508 píxeles y transparencia sobre blanco. Límite de 40 MiB de imágenes codificadas para el PDF (el archivo incorpora además una pequeña estructura PDF). No es conversión sin pérdida.
 
-El modo inicial es claro; únicamente el icono cambia el tema. Al salir se limpia la sesión, también al volver desde el historial. Después de solicitar la descarga, se limpia al ocultarse la pestaña. El navegador no informa a la página si finalmente guardaste o cancelaste la descarga.
+Cancelar proceso espera a que termine la operación de imagen en curso y libera sus recursos. Conserva las fotos ya aceptadas. No interrumpe por la fuerza una decodificación nativa. Los límites reducen el riesgo de falta de memoria, pero no garantizan compatibilidad con todos los dispositivos.
 
-## Privacidad
+## Privacidad y seguridad
 
-Fotos, miniaturas, nombres y PDF se procesan solo en memoria del navegador, sin subirse al servidor. No hay localStorage, IndexedDB, analítica ni servicios externos de imágenes/PDF. Las URL temporales se revocan cuando dejan de utilizarse. El archivo descargado se guarda donde indique el navegador. Vercel sirve los archivos del sitio y puede registrar datos técnicos de las visitas; no recibe las fotos mediante esta aplicación.
+Fotos, miniaturas, nombres y PDF permanecen en memoria del navegador: sin localStorage, IndexedDB, analítica ni peticiones de subida. Se liberan URLs, bitmaps y lienzos. Al salir o regresar desde el historial se limpia la sesión; después de pedir una descarga, también al ocultarse la pestaña. El navegador no confirma si se guardó o canceló la descarga. El PDF descargado permanece donde lo guarde el usuario.
 
-## Archivos
+Vercel recibe las solicitudes de los archivos de la web y puede registrar información técnica de visitas, no las fotos mediante esta aplicación. vercel.json añade CSP, protección contra marcos, nosniff, política de referencia y restricciones de cámara/micrófono/geolocalización. La CSP en HTML conserva protección básica en servidores locales.
 
-- Los cuatro archivos de aplicación: HTML, CSS, interfaz JavaScript y generador PDF.
-- `vercel.json`: configuración de publicación.
-- `.gitignore` y `.vercelignore`: exclusiones locales y de despliegue.
-- `PUBLICAR.md`: pasos de GitHub, Vercel y prueba en teléfono con datos móviles.
-- `PRUEBAS.md`: comprobaciones realizadas y pendientes.
+## Cambios 1.2
 
-Estado de esta entrega: preparada localmente; no implica que exista un repositorio remoto o despliegue. Consulta el estado de acceso y las pruebas de publicación en PUBLICAR.md.
+Cabeceras de seguridad; recuperación si no carga el generador; presupuesto de procesamiento; cancelación; novedades desplegables al pie. Se mantiene © 2026 WILLIAM ADRIAN GUERRA MACARENO.
 
+Consulta PUBLICAR.md y PRUEBAS.md para despliegue y alcance de verificación.
