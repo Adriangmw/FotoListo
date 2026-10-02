@@ -3,7 +3,7 @@
 Tus fotos, un solo PDF. Sitio estático: HTML, CSS y JavaScript, sin backend ni dependencias externas.
 
 Sitio: https://foto-listo.vercel.app/
-Repositorio: https://github.com/Thekrikoso23/FotoListo (privado).
+Repositorio: https://github.com/Adriangmw/FotoListo (privado).
 Vercel publica automáticamente los cambios de main. El código que ejecuta el navegador es público por naturaleza; no contiene secretos.
 
 ## Ejecutar localmente
@@ -22,7 +22,7 @@ Cancelar proceso espera a que termine la operación de imagen en curso y libera 
 
 ## Privacidad y seguridad
 
-Fotos, miniaturas, nombres y PDF permanecen en memoria del navegador: sin localStorage, IndexedDB, analítica ni peticiones de subida. Se liberan URLs, bitmaps y lienzos. Al salir o regresar desde el historial se limpia la sesión; después de pedir una descarga, también al ocultarse la pestaña. El navegador no confirma si se guardó o canceló la descarga. El PDF descargado permanece donde lo guarde el usuario.
+Fotos, miniaturas, nombres y PDF permanecen en memoria del navegador: sin localStorage, IndexedDB, analítica ni peticiones de subida. Se liberan URLs, bitmaps y lienzos. Al salir o regresar desde el historial se limpia la sesión. Al solicitar una descarga se retiran las fotos y se reinicia el nombre; el PDF se conserva temporalmente para reintentar el guardado. Empezar de nuevo, seleccionar otras fotos o salir libera también el PDF. No se borra al ocultar la pestaña, para no interrumpir el menú de compartir del teléfono. El navegador no confirma si se guardó o canceló la descarga. El PDF descargado permanece donde lo guarde el usuario.
 
 Vercel recibe las solicitudes de los archivos de la web y puede registrar información técnica de visitas, no las fotos mediante esta aplicación. vercel.json añade CSP, protección contra marcos, nosniff, política de referencia y restricciones de cámara/micrófono/geolocalización. La CSP en HTML conserva protección básica en servidores locales.
 
@@ -31,3 +31,7 @@ Vercel recibe las solicitudes de los archivos de la web y puede registrar inform
 Cabeceras de seguridad; recuperación si no carga el generador; presupuesto de procesamiento; cancelación; novedades desplegables al pie. Se mantiene © 2026 WILLIAM ADRIAN GUERRA MACARENO.
 
 Consulta PUBLICAR.md y PRUEBAS.md para despliegue y alcance de verificación.
+
+## Corrección de guardado — 2 de octubre de 2026
+
+Guardar o compartir PDF usa la función nativa de compartir archivos cuando está disponible; envía un archivo PDF con nombre, nunca una URL temporal. El usuario elige el destino (por ejemplo, Guardar en Archivos). Si se cancela o falla, se conserva el trabajo. El éxito de esta API no prueba que un archivo haya quedado guardado en disco. Descargar PDF se mantiene como alternativa y abre visores en otra pestaña para conservar el original. En navegadores internos como WhatsApp puede ser necesario abrir la página principal en Safari. No se puede crear un enlace público permanente al PDF sin subirlo a un servidor.

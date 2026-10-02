@@ -5,7 +5,7 @@
   const MAX_TOTAL_BYTES = 80 * 1048576, MAX_PIXELS = 24_000_000;
   let cancelled = false;
   let busy = false, sequence = 0, pdfURL = null, dragged = null;
-  let session = 0, downloadRequested = false;
+  let session = 0, pdfBlob = null, pdfName = "", sharing = false;
   const icons = {
     up: '<path d="m6 10 6-6 6 6M12 4v16"/>',
     down: '<path d="m6 14 6 6 6-6M12 4v16"/>',
@@ -19,7 +19,7 @@
     $('messages').classList.toggle('error', error);
   }
   function clearPDF() {
-    downloadRequested = false;
+    pdfBlob = null; pdfName = "";
     if (pdfURL) URL.revokeObjectURL(pdfURL);
     pdfURL = null; $('download').removeAttribute('href'); $('result').hidden = true; $('progress-wrap').hidden = true;
   }
@@ -218,7 +218,7 @@
   // Prevent dropping a file outside the picker from navigating away and losing edits.
   window.addEventListener('dragover', event => event.preventDefault());
   window.addEventListener('drop', event => event.preventDefault());
-  $('filename').addEventListener('input', () => { if (pdfURL) $('download').download = filename(); });
+  $('filename').addEventListener('input', () => { if (pdfURL && photos.length) { pdfName = filename(); $('download').download = pdfName; } });
   $('generate').addEventListener('click', async () => {
     if (busy || !photos.length) return;
     const operation = session;
@@ -244,8 +244,11 @@
       }
       progress(98, 'Uniendo las páginas…'); await pause();
       if (operation !== session || cancelled) return;
-      const blob = pdf.build(); pdfURL = URL.createObjectURL(blob);
-      $('download').href = pdfURL; $('download').download = filename();
+      const blob = pdf.build(); pdfBlob = blob; pdfName = filename(); pdfURL = URL.createObjectURL(blob);
+      $('download').href = pdfURL; $('download').download = pdfName;
+      $('share').hidden = !canSharePDF();
+      $('save-help').textContent = canSharePDF() ? 'En iPhone: pulsa Guardar o compartir PDF y elige Guardar en Archivos. Si abriste desde WhatsApp y no aparece esa opción, abre esta página en Safari.' : 'Pulsa Descargar PDF. En iPhone, abre esta página en Safari si el visor no ofrece Guardar en Archivos. No compartas la dirección temporal del visor: comparte el archivo PDF.';
+      $('result-title').textContent = '¡Tu PDF está listo!';
       $('result-info').textContent = `${photos.length} ${photos.length === 1 ? 'página' : 'páginas'} · ${megabytes(blob.size)} · Listo para guardar`;
       $('result').hidden = false; progress(100, 'PDF creado. Pulsa Descargar PDF para guardarlo.');
       message(['¡Listo! Tu PDF está preparado para descargar.']); $('download').focus();
@@ -255,11 +258,38 @@
   function setTheme(dark) { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; $('theme-icon').textContent = dark ? '☀' : '☾'; $('theme').setAttribute('aria-label', `Activar modo ${dark ? 'claro' : 'oscuro'}`); }
   setTheme(false);
   $('theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'dark'));
-  $('download').addEventListener('click', () => { if (pdfURL) downloadRequested = true; });
-  // Keep the download URL alive for the browser; clear when the user leaves, not during the click.
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && downloadRequested && !busy) resetSession();
+  function canSharePDF() {
+    try { return !!(pdfBlob && navigator.share && navigator.canShare && navigator.canShare({ files: [new File([pdfBlob], pdfName, { type: 'application/pdf' })] })); }
+    catch { return false; }
+  }
+  function finishExport(label) {
+    photos.forEach(photo => URL.revokeObjectURL(photo.thumb));
+    photos.length = 0; $('files').value = ''; $('filename').value = 'Mis fotos';
+    $('progress-wrap').hidden = true; $('progress').value = 0;
+    $('result-title').textContent = label;
+    $('result-info').textContent = 'La selección se reinició. Conservamos temporalmente el PDF para que puedas volver a guardarlo; se libera al empezar otro o salir.';
+    render(); message(['Fotos retiradas de la selección. Revisa el archivo en Descargas o Archivos.']);
+  }
+  $('download').addEventListener('click', event => {
+    if (!pdfURL || sharing) { event.preventDefault(); return; }
+    // Let the browser consume the link first. Retain its URL for previews/retries.
+    const operation = session, exportedURL = pdfURL;
+    setTimeout(() => { if (operation === session && pdfURL === exportedURL) finishExport('Descarga solicitada'); }, 0);
   });
+  $('share').addEventListener('click', async () => {
+    if (sharing || !pdfBlob) return;
+    if (!canSharePDF()) { message(['Este navegador no permite compartir el archivo. Usa Descargar PDF o abre la página en Safari.'], true); return; }
+    const operation = session, exportedURL = pdfURL;
+    const file = new File([pdfBlob], pdfName, { type: 'application/pdf' });
+    sharing = true; busy = true; sync(); $('cancel').hidden = true; $('share').disabled = true;
+    try {
+      await navigator.share({ files: [file] });
+      if (operation === session && pdfURL === exportedURL) finishExport('PDF entregado al menú de compartir');
+    } catch (error) {
+      if (operation === session) message([error.name === 'AbortError' ? 'No se completó el guardado. Tu PDF y tus fotos siguen disponibles para intentarlo de nuevo.' : 'No se pudo abrir el menú de compartir. Tu PDF sigue disponible: prueba Descargar PDF o abre la página en Safari.'], error.name !== 'AbortError');
+    } finally { sharing = false; if (operation === session) { busy = false; $('share').disabled = false; sync(); } }
+  });
+  $('restart').addEventListener('click', () => { if (!sharing) resetSession(); });
   window.addEventListener('pagehide', resetSession);
   window.addEventListener('pageshow', event => { if (event.persisted) resetSession(); });
   render();

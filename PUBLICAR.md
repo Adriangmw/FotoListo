@@ -1,6 +1,6 @@
 # Publicar FotoListo
 
-El repositorio privado Thekrikoso23/FotoListo está conectado con el proyecto foto-listo en Vercel. El dominio público es https://foto-listo.vercel.app/. Las actualizaciones de main generan despliegues automáticos.
+El repositorio privado Adriangmw/FotoListo está conectado con el proyecto foto-listo en Vercel. El dominio público es https://foto-listo.vercel.app/. Las actualizaciones de main generan despliegues automáticos.
 
 ## Preparar un cambio
 
@@ -20,3 +20,5 @@ Inicia sesión personalmente en GitHub y Vercel; no compartas contraseñas ni c�
 ## Verificación en teléfono
 
 Apaga Wi-Fi y abre el dominio público por datos móviles. Selecciona fotos JPG/PNG, cambia orden y giro, elimina una y descarga el PDF. Ábrelo en Archivos/Descargas para comprobar páginas y orientación. Verifica Cancelar proceso con una selección que tarde lo suficiente y abre/cierra Actualización reciente. Sal tras la descarga y vuelve: la selección debe estar vacía. Anota modelo, navegador y versión. Una emulación de ancho móvil no sustituye esta prueba.
+
+En iPhone, abre la raíz del sitio en Safari, crea el PDF y pulsa Guardar o compartir PDF → Guardar en Archivos. No uses como enlace compartible la dirección temporal de un visor. Cancela una vez y verifica que puedas reintentar. Al solicitar descarga, la selección debe vaciarse sin salir de la pestaña.

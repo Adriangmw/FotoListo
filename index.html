@@ -48,7 +48,7 @@
           <button id="generate" class="button primary generate" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg> Crear PDF <span aria-hidden="true">→</span></button>
           <div id="progress-wrap" class="progress-wrap" hidden><label id="progress-label" for="progress">Preparando…</label><progress id="progress" max="100" value="0"></progress></div>
           <button id="cancel" class="button cancel" type="button" hidden>Cancelar proceso</button>
-          <div id="result" class="result" hidden><strong>¡Tu PDF está listo!</strong><span id="result-info"></span><a id="download" class="button download" download>Descargar PDF <span aria-hidden="true">↓</span></a></div>
+          <div id="result" class="result" hidden><strong id="result-title">¡Tu PDF está listo!</strong><span id="result-info"></span><p id="save-help" class="save-help"></p><button id="share" class="button download" type="button" hidden>Guardar o compartir PDF</button><a id="download" class="button download" target="_blank" rel="noopener" download>Descargar PDF <span aria-hidden="true">↓</span></a><button id="restart" class="button cancel" type="button">Empezar de nuevo</button></div>
           <p id="start-hint" class="start-hint">Añade tus fotos para empezar.</p>
           <div class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9S4 17 4 12V6Z"/><path d="m8 12 3 3 5-6"/></svg><p><strong>Solo en tu dispositivo</strong><span>Tus fotos no se suben ni se guardan en un servidor.</span></p></div>
         </aside>
@@ -58,7 +58,7 @@
       <span class="footer-brand">FotoListo <span>1.2</span></span><span>Menos pasos. Todo junto.</span>
       <details class="release-notes">
         <summary>Actualización reciente <span aria-hidden="true">&gt;</span></summary>
-        <div class="release-content"><strong>Versión 1.2 · 1 de octubre de 2026</strong><ul><li>Más protección al abrir y usar la página.</li><li>Mejor control de imágenes grandes para cuidar la memoria.</li><li>Puedes cancelar el proceso sin perder las fotos ya listas.</li><li>Mensajes más claros si no se puede crear el PDF.</li></ul><p>Tus fotos siguen procesándose solo en tu dispositivo.</p></div>
+        <div class="release-content"><strong>Versión 1.2 · 1 de octubre de 2026</strong><ul><li>Guardar o compartir el archivo PDF desde iPhone cuando el navegador lo permite.</li><li>La selección se reinicia al solicitar la descarga, con opción de volver a guardar el PDF.</li><li>Más protección al abrir y usar la página.</li><li>Mejor control de imágenes grandes para cuidar la memoria.</li><li>Puedes cancelar el proceso sin perder las fotos ya listas.</li><li>Mensajes más claros si no se puede crear el PDF.</li></ul><p>Tus fotos siguen procesándose solo en tu dispositivo.</p></div>
       </details>
       <small class="copyright">© 2026 WILLIAM ADRIAN GUERRA MACARENO</small>
     </footer>

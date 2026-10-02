@@ -17,3 +17,10 @@ En 1.0 se verificaron arrastre en escritorio, cuatro giros, EXIF, transparencia 
 ## Pendientes y límites
 
 Revalidar 1.2 en teléfonos físicos: Safari/iOS y Chrome/Android, con modelo y versión identificados; acceso por datos móviles; comportamiento de descarga al cambiar de aplicación. La cancelación y fallos de recursos se prueban también mediante simulación, no con agotamiento deliberado de memoria. No se garantiza que todos los equipos puedan procesar los límites máximos. La revisión de MFA, permisos de cuentas y protocolos TLS no forma parte de estas pruebas de aplicación.
+
+## Corrección de exportación — 2 de octubre de 2026
+
+Pruebas aisladas del código real: compartir únicamente File PDF con nombre; éxito limpia la selección y conserva el PDF para reintentos; cancelar o fallar conserva las fotos; descarga reinicia selección/nombre; Empezar de nuevo revoca el PDF; navegación durante compartir no recupera datos antiguos. Prueba: work/tests/export-fix.cjs. Suite release-1.2.cjs también pasa. La hoja nativa Guardar en Archivos en iPhone físico queda pendiente: una simulación no la sustituye.
+
+Edge local, 2 de octubre: descarga real Prueba reinicio octubre 2.pdf, contador 0/15 y nombre Mis fotos sin cambiar de pestaña; PDF reabierto con pypdf, una página A4. Sin errores de consola durante el recorrido.
+
