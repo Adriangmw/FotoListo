@@ -1,4 +1,16 @@
-# Registro de pruebas — FotoListo 1.2
+# Registro de pruebas — FotoListo
+
+## Versión 1.3 — 7 de octubre de 2026
+
+- Sintaxis app.js: correcta.
+- resolution-1.3.cjs: validación de cabeceras JPG/PNG de 24,47, 48,77 y 50 MP; rechazo por encima de 50 MP, lado >16.384, tamaño >30 MiB, formato inválido y archivo corrupto. Opciones de reducción proporcional, cierre de bitmap, alternativa antigua limitada y ausencia de segundo intento completo para originales grandes. Decodificador simulado: no acredita compatibilidad de un teléfono.
+- pipeline-1.3.cjs: 15 fotos, presupuestos de originales y copias preparadas, cancelación y liberación, almacenamiento de JPEG preparado, reutilización sin decodificar páginas sin giro, recorrido de giro y recuperación de fallos del generador. APIs de navegador simuladas.
+- export-fix.cjs: compartir solo el archivo, reinicio de selección, conservación temporal para reintentos, cancelación de compartir y limpieza al salir. APIs de navegador simuladas.
+- Sitio público observado todavía en 1.2 antes de desplegar. Repositorio privado, commit 1533184. Cabeceras verificadas el 7 de octubre: HTTPS, CSP, HSTS, DENY, nosniff, no-referrer y Permissions-Policy; escáner de cabeceras A+.
+- Edge real sobre HTTP local: aceptadas juntas cuatro imágenes sintéticas JPEG de 24,47 y 48,77 MP, horizontal, vertical y EXIF 6. Probados orden por botón, giro de 90°, eliminación y creación de PDF de tres páginas. Descarga real de 809.777 bytes; selección vuelve a 0/15 y nombre a Mis fotos, manteniendo opción de reintento. Consola sin errores durante el recorrido.
+- Pendiente: validación física de Safari/iPhone con las cuatro fotos originales del usuario, memoria del teléfono y Guardar en Archivos; comprobación mediante datos móviles. Los resultados históricos de abajo no cuentan como pruebas repetidas sobre 1.3.
+
+## Historial 1.2
 
 Fecha: 1 de octubre de 2026. Estado: verificación local antes de despliegue. El resultado publicado se comunica aparte tras comprobar Vercel y el dominio público.
 

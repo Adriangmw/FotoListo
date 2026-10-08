@@ -2,7 +2,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const photos = [];
-  const MAX_TOTAL_BYTES = 80 * 1048576, MAX_PIXELS = 24_000_000;
+  const MAX_TOTAL_BYTES = 80 * 1048576, MAX_PIXELS = 50_000_000;
+  const WORK_SIDE = 3508, MAX_PREPARED_BYTES = 40 * 1048576;
   let cancelled = false;
   let busy = false, sequence = 0, pdfURL = null, dragged = null;
   let session = 0, pdfBlob = null, pdfName = "", sharing = false;
@@ -116,20 +117,30 @@
       }
     }
     if (!width || !height) throw new Error('no es un JPG o PNG válido, o está dañada.');
-    if (width * height > MAX_PIXELS || width > 16384 || height > 16384) throw new Error('su resolución es demasiado grande. Usa una copia de hasta 24 megapíxeles y 16 384 píxeles por lado.');
+    if (width * height > MAX_PIXELS || width > 16384 || height > 16384) throw new Error('su resolución es demasiado grande. Usa una copia de hasta 50 megapíxeles y 16 384 píxeles por lado.');
+    return { width, height };
   }
-  async function decode(file) {
+  async function decode(file, dimensions) {
     if ('createImageBitmap' in window) {
       try {
-        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-        if (bitmap.width * bitmap.height > MAX_PIXELS || bitmap.width > 16384 || bitmap.height > 16384) { bitmap.close(); throw new Error('Resolución no admitida.'); }
+        const options = { imageOrientation: 'from-image' };
+        if (dimensions && Math.max(dimensions.width, dimensions.height) > WORK_SIDE) {
+          // One resize dimension preserves aspect ratio, including EXIF rotation.
+          // Use the shorter source side to keep either orientation bounded.
+          const scale = Math.min(1, WORK_SIDE / Math.max(dimensions.width, dimensions.height));
+          options.resizeWidth = Math.max(1, Math.floor(Math.min(dimensions.width, dimensions.height) * scale));
+          options.resizeQuality = 'high';
+        }
+        const bitmap = await createImageBitmap(file, options);
+        if (bitmap.width > WORK_SIDE || bitmap.height > WORK_SIDE) { bitmap.close(); throw new Error('Resolución no admitida.'); }
         return { image: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
-      } catch { /* Fall back for browsers with partial bitmap support. */ }
+      } catch { /* Only modest images may use the legacy full-size decoder. */ }
     }
+    if (dimensions && dimensions.width * dimensions.height > 26_000_000) throw new Error('este navegador no pudo reducir la foto grande. Actualiza el navegador o elige una copia de menor resolución.');
     const url = URL.createObjectURL(file), img = new Image();
     try {
       img.src = url; await img.decode();
-      if (img.naturalWidth * img.naturalHeight > MAX_PIXELS || img.naturalWidth > 16384 || img.naturalHeight > 16384) throw new Error('Resolución no admitida.');
+      if (img.naturalWidth * img.naturalHeight > 26_000_000 || img.naturalWidth > 16384 || img.naturalHeight > 16384) throw new Error('Resolución no admitida.');
       return { image: img, width: img.naturalWidth, height: img.naturalHeight, close: () => { img.src = ''; URL.revokeObjectURL(url); } };
     } catch { URL.revokeObjectURL(url); throw new Error('el navegador no pudo leerla. Puede estar dañada o faltar memoria; prueba con una copia más pequeña.'); }
   }
@@ -164,14 +175,17 @@
         if (operation !== session || cancelled) return;
         let source;
         try {
-          if (photos.reduce((total, photo) => total + photo.file.size, 0) + file.size > MAX_TOTAL_BYTES) throw new Error('la selección supera los 80 MB en total. Quita alguna foto o usa una copia más pequeña.');
-          await validate(file);
+          if (photos.reduce((total, photo) => total + photo.originalSize, 0) + file.size > MAX_TOTAL_BYTES) throw new Error('la selección supera los 80 MB en total. Quita alguna foto o usa una copia más pequeña.');
+          const dimensions = await validate(file);
           if (operation !== session || cancelled) return;
-          source = await decode(file);
+          source = await decode(file, dimensions);
           if (operation !== session || cancelled) return;
+          const prepared = await raster(source, 0, WORK_SIDE, .92);
+          if (operation !== session || cancelled) return;
+          if (photos.reduce((total, photo) => total + photo.file.size, 0) + prepared.blob.size > MAX_PREPARED_BYTES) throw new Error('las copias preparadas superan los 40 MB. Quita alguna foto e inténtalo de nuevo.');
           const thumb = await raster(source, 0, 240, .8);
           if (operation !== session || cancelled) return;
-          photos.push({ id: ++sequence, file, thumb: URL.createObjectURL(thumb.blob), width: source.width, height: source.height, rotation: 0 });
+          photos.push({ id: ++sequence, file: new File([prepared.blob], file.name, { type: 'image/jpeg' }), originalSize: file.size, thumb: URL.createObjectURL(thumb.blob), width: prepared.width, height: prepared.height, rotation: 0 });
           added++;
         } catch (error) { if (operation !== session || cancelled) return; errors.push(`${file.name}: ${error.message || 'no se pudo procesar. Prueba con una foto más pequeña.'}`); }
         finally { source?.close(); }
@@ -233,9 +247,12 @@
         if (operation !== session || cancelled) return;
         let source;
         try {
-          source = await decode(photo.file);
-          if (operation !== session || cancelled) return;
-          const image = await raster(source, photo.rotation, 3508, .92);
+          let image = { blob: photo.file, width: photo.width, height: photo.height };
+          if (photo.rotation) {
+            source = await decode(photo.file);
+            if (operation !== session || cancelled) return;
+            image = await raster(source, photo.rotation, WORK_SIDE, .92);
+          }
           if (operation !== session || cancelled) return;
           const bytes = new Uint8Array(await image.blob.arrayBuffer());
           if (operation !== session || cancelled) return;
