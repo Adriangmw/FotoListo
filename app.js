@@ -92,13 +92,33 @@
   }
   function progress(value, label) { $('progress-wrap').hidden = false; $('progress').value = value; $('progress-label').textContent = label; }
   async function validate(file) {
-    if (file.size > 30 * 1048576) throw new Error('supera los 30 MB. Reduce su tamaño e inténtalo otra vez.');
+    if (file.size > 30 * 1048576) throw new Error(`pesa ${(file.size / 1048576).toFixed(2)} MB; el máximo por foto es 30 MB. Elige una copia más ligera.`);
     if (!/\.(jpe?g|png)$/i.test(file.name)) throw new Error('elige una foto JPG o PNG.');
     const bytes = new Uint8Array(await file.arrayBuffer());
     const view = new DataView(bytes.buffer);
     let width = 0, height = 0;
+    let swapAxes = false;
+    function readOrientation(start, end) {
+      if (start + 8 > end) return;
+      const order = view.getUint16(start), le = order === 0x4949;
+      if ((!le && order !== 0x4d4d) || view.getUint16(start + 2, le) !== 42) return;
+      const dir = start + view.getUint32(start + 4, le);
+      if (dir < start + 8 || dir + 2 > end) return;
+      const count = view.getUint16(dir, le);
+      for (let i = 0, p = dir + 2; i < count && p + 12 <= end; i++, p += 12) {
+        if (view.getUint16(p, le) === 274 && view.getUint16(p + 2, le) === 3 && view.getUint32(p + 4, le) === 1) {
+          const o = view.getUint16(p + 8, le); swapAxes = o >= 5 && o <= 8; return;
+        }
+      }
+    }
     if (bytes.length >= 24 && bytes.slice(0, 8).every((v, i) => v === [137,80,78,71,13,10,26,10][i])) {
       width = view.getUint32(16); height = view.getUint32(20);
+      for (let p = 8; p + 12 <= bytes.length;) {
+        const n = view.getUint32(p), end = p + 8 + n;
+        if (end + 4 > bytes.length) break;
+        if (view.getUint32(p + 4) === 0x65584966) { readOrientation(p + 8, end); break; }
+        p = end + 4;
+      }
     } else if (bytes[0] === 255 && bytes[1] === 216) {
       let at = 2;
       while (at + 3 < bytes.length) {
@@ -110,15 +130,19 @@
         if (at + 2 > bytes.length) break;
         const length = view.getUint16(at);
         if (length < 2 || at + length > bytes.length) break;
+        if (marker === 225 && length >= 16 && view.getUint32(at + 2) === 0x45786966 && view.getUint16(at + 6) === 0) readOrientation(at + 8, at + length);
         if ([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker) && length >= 8) {
-          height = view.getUint16(at + 3); width = view.getUint16(at + 5); break;
+          height = view.getUint16(at + 3); width = view.getUint16(at + 5);
         }
         at += length;
       }
     }
     if (!width || !height) throw new Error('no es un JPG o PNG válido, o está dañada.');
-    if (width * height > MAX_PIXELS || width > 16384 || height > 16384) throw new Error('su resolución es demasiado grande. Usa una copia de hasta 50 megapíxeles y 16 384 píxeles por lado.');
-    return { width, height };
+    const excess = [];
+    if (width * height > MAX_PIXELS) excess.push(`${(width * height / 1e6).toFixed(2)} MP (máximo: 50 megapíxeles)`);
+    if (Math.max(width, height) > 16384) excess.push(`lado de ${Math.max(width, height)} px (máximo: 16 384 px)`);
+    if (excess.length) throw new Error(`${width} × ${height} px: ${excess.join('; ')}. Usa una copia más pequeña.`);
+    return { width, height, swapAxes };
   }
   async function decode(file, dimensions) {
     if ('createImageBitmap' in window) {
@@ -126,9 +150,9 @@
         const options = { imageOrientation: 'from-image' };
         if (dimensions && Math.max(dimensions.width, dimensions.height) > WORK_SIDE) {
           // One resize dimension preserves aspect ratio, including EXIF rotation.
-          // Use the shorter source side to keep either orientation bounded.
+          // The output width is measured after applying the metadata orientation.
           const scale = Math.min(1, WORK_SIDE / Math.max(dimensions.width, dimensions.height));
-          options.resizeWidth = Math.max(1, Math.floor(Math.min(dimensions.width, dimensions.height) * scale));
+          options.resizeWidth = Math.max(1, Math.floor((dimensions.swapAxes ? dimensions.height : dimensions.width) * scale));
           options.resizeQuality = 'high';
         }
         const bitmap = await createImageBitmap(file, options);
@@ -165,7 +189,7 @@
   async function addFiles(files) {
     if (busy || !files.length) return;
     const operation = session;
-    cancelled = false; busy = true; clearPDF(); sync(); message();
+    cancelled = false; busy = true; sync(); message();
     let added = 0, omitted = 0; const errors = [];
     try {
       for (const [index, file] of Array.from(files).entries()) {
@@ -175,7 +199,8 @@
         if (operation !== session || cancelled) return;
         let source;
         try {
-          if (photos.reduce((total, photo) => total + photo.originalSize, 0) + file.size > MAX_TOTAL_BYTES) throw new Error('la selección supera los 80 MB en total. Quita alguna foto o usa una copia más pequeña.');
+          const totalBytes = photos.reduce((total, photo) => total + photo.originalSize, 0) + file.size;
+          if (totalBytes > MAX_TOTAL_BYTES) throw new Error(`con esta foto la selección pesa ${(totalBytes / 1048576).toFixed(2)} MB; el máximo total es 80 MB. Quita una foto o usa una copia más ligera.`);
           const dimensions = await validate(file);
           if (operation !== session || cancelled) return;
           source = await decode(file, dimensions);
@@ -186,11 +211,10 @@
           const thumb = await raster(source, 0, 240, .8);
           if (operation !== session || cancelled) return;
           photos.push({ id: ++sequence, file: new File([prepared.blob], file.name, { type: 'image/jpeg' }), originalSize: file.size, thumb: URL.createObjectURL(thumb.blob), width: prepared.width, height: prepared.height, rotation: 0 });
-          added++;
+          if (added++ === 0) clearPDF();
         } catch (error) { if (operation !== session || cancelled) return; errors.push(`${file.name}: ${error.message || 'no se pudo procesar. Prueba con una foto más pequeña.'}`); }
         finally { source?.close(); }
       }
-      if (added) clearPDF();
       const lines = added ? [`${added} ${added === 1 ? 'foto añadida' : 'fotos añadidas'}. Puedes cambiar su orden y girarlas.`] : [];
       if (omitted) errors.push(`El límite es de 15 fotos; se revisan hasta 15 archivos por selección. ${omitted} ${omitted === 1 ? 'archivo no se añadió' : 'archivos no se añadieron'}.`);
       message([...lines, ...errors], errors.length > 0);
@@ -288,13 +312,13 @@
     render(); message(['Fotos retiradas de la selección. Revisa el archivo en Descargas o Archivos.']);
   }
   $('download').addEventListener('click', event => {
-    if (!pdfURL || sharing) { event.preventDefault(); return; }
+    if (!pdfURL || busy || sharing) { event.preventDefault(); return; }
     // Let the browser consume the link first. Retain its URL for previews/retries.
     const operation = session, exportedURL = pdfURL;
     setTimeout(() => { if (operation === session && pdfURL === exportedURL) finishExport('Descarga solicitada'); }, 0);
   });
   $('share').addEventListener('click', async () => {
-    if (sharing || !pdfBlob) return;
+    if (busy || sharing || !pdfBlob) return;
     if (!canSharePDF()) { message(['Este navegador no permite compartir el archivo. Usa Descargar PDF o abre la página en Safari.'], true); return; }
     const operation = session, exportedURL = pdfURL;
     const file = new File([pdfBlob], pdfName, { type: 'application/pdf' });
