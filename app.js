@@ -333,5 +333,41 @@
   $('restart').addEventListener('click', () => { if (!sharing) resetSession(); });
   window.addEventListener('pagehide', resetSession);
   window.addEventListener('pageshow', event => { if (event.persisted) resetSession(); });
+  // Project images are prepared locally, then swapped atomically into the existing converter.
+  window.FotoListo = Object.freeze({
+    hasPhotos: () => photos.length > 0,
+    async loadProject(entries, name) {
+      if (busy || sharing) throw new Error('Espera a que termine el proceso actual del PDF.');
+      if (!Array.isArray(entries) || entries.length < 1 || entries.length > 15 || entries.some(item => !(item.file instanceof File) || ![0,90,180,270].includes(item.rotation))) throw new Error('El proyecto debe contener entre 1 y 15 imágenes con rotaciones válidas.');
+      if (entries.reduce((total, item) => total + item.file.size, 0) > MAX_TOTAL_BYTES) throw new Error('Las imágenes del proyecto superan los 80 MB.');
+      const operation = session, staged = [];
+      let committed = false, preparedBytes = 0;
+      const check = () => { if (operation !== session || cancelled) throw new Error('Preparación cancelada.'); };
+      busy = true; cancelled = false; sync();
+      try {
+        for (const [index, item] of entries.entries()) {
+          let source;
+          try {
+            progress(Math.round(index / entries.length * 100), 'Preparando imagen del proyecto ' + (index + 1) + '.');
+            const dimensions = await validate(item.file); check();
+            source = await decode(item.file, dimensions); check();
+            const prepared = await raster(source, 0, WORK_SIDE, .92); check();
+            preparedBytes += prepared.blob.size;
+            if (preparedBytes > MAX_PREPARED_BYTES) throw new Error('Las copias preparadas superan los 40 MB.');
+            const thumb = await raster(source, 0, 240, .8); check();
+            staged.push({ id: ++sequence, file: new File([prepared.blob], item.file.name, { type: 'image/jpeg' }), originalSize: item.file.size, thumb: URL.createObjectURL(thumb.blob), width: prepared.width, height: prepared.height, rotation: item.rotation });
+          } finally { source?.close(); }
+        }
+        check(); clearPDF();
+        photos.forEach(photo => URL.revokeObjectURL(photo.thumb));
+        photos.splice(0, photos.length, ...staged); committed = true;
+        $('filename').value = String(name || 'Mi proyecto').slice(0, 100);
+        message(['Proyecto preparado. El orden y los giros guardados se aplicarán al crear el PDF.']);
+      } finally {
+        if (!committed) staged.forEach(photo => URL.revokeObjectURL(photo.thumb));
+        if (operation === session) { busy = false; $('progress-wrap').hidden = true; render(); }
+      }
+    }
+  });
   render();
 })();

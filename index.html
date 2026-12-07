@@ -5,19 +5,21 @@
   <meta name="google-site-verification" content="mRhs3EEYRMorbG1_zYMoZyZhOW45vPp99B3-fB6h_Qo" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Convierte tus fotos JPG y PNG en un solo archivo PDF gratis con FotoListo. Ordena tus imágenes, gíralas y crea tu PDF directamente desde tu dispositivo.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <title>FotoListo | Convierte tus fotos en PDF gratis</title>
   <link rel="canonical" href="https://foto-listo.vercel.app/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%236545ed'/%3E%3Cpath d='M21 47V17h24v7H29v6h13v7H29v10Z' fill='white'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
-  <script src="pdf.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=1.4-dev">
+  <script src="pdf.js?v=1.4-dev" defer></script>
+  <script src="app.js?v=1.4-dev" defer></script>
+  <script src="projects.js?v=1.4-dev" defer></script>
+  <link rel="stylesheet" href="projects.css?v=1.4-dev">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand" aria-label="FotoListo">Foto<span>Listo</span><span class="brand-spark" aria-hidden="true">✳</span></div>
-      <div class="top-actions"><span class="version">EDICIÓN 1.3</span><button id="theme" class="theme-button" aria-label="Activar modo oscuro" title="Cambiar tema"><span id="theme-icon" aria-hidden="true">☾</span></button></div>
+      <div class="top-actions"><span class="version">EDICIÓN 1.4</span><button id="theme" class="theme-button" aria-label="Activar modo oscuro" title="Cambiar tema"><span id="theme-icon" aria-hidden="true">☾</span></button></div>
     </header>
     <main>
       <section class="intro" aria-labelledby="title">
@@ -25,6 +27,7 @@
         <h1 id="title">Tus fotos,<br class="mobile-break"> <span>un solo PDF.</span></h1>
         <p>Con FotoListo puedes ordenar hasta 15 fotos JPG o PNG y descargarlas en un PDF A4 sin subirlas a un servidor.</p>
       </section>
+      <details id="projects-section" class="projects-section"><summary>Mis proyectos PDF</summary><div id="projects-root"></div></details>
       <div class="workspace">
         <section class="photos-panel" aria-labelledby="photos-title">
           <div class="section-heading"><div><span class="step">01</span><h2 id="photos-title">Tus fotos <span id="count" class="count">0 / 15</span></h2></div><span class="format-label">JPG · PNG</span></div>
@@ -57,9 +60,10 @@
       </div>
     </main>
     <footer>
-      <span class="footer-brand">FotoListo <span>1.3</span></span><span>Menos pasos. Todo junto.</span>
+      <span class="footer-brand">FotoListo <span>1.4</span></span><span>Menos pasos. Todo junto.</span>
       <details class="release-notes">
         <summary>Actualización reciente <span aria-hidden="true">&gt;</span></summary>
+        <div class="release-content"><strong>Versión 1.4 · Proyectos en la nube</strong><ul><li>Interfaz de proyectos, páginas, plantillas y anotaciones sin registro.</li><li>Preparación del PDF con el orden y la rotación del proyecto.</li><li>Enlaces privados de edición y asociación de imágenes del dispositivo.</li></ul><p>Las funciones de proyectos usan Supabase y Atlas configurados en el servidor. La conversión rápida funciona sin esas conexiones.</p></div>
         <div class="release-content"><strong>Versión 1.3 · 7 de octubre de 2026</strong><ul><li>Fotos de hasta 50 megapíxeles con reducción automática en navegadores compatibles.</li><li>Copias más ligeras para generar el PDF sin cargar otra vez el original grande.</li><li>Título, descripción y mapa del sitio para facilitar el rastreo de Google.</li></ul><p>Tus fotos siguen procesándose solo en tu dispositivo. El rendimiento depende del navegador y de la memoria disponible.</p></div>
       </details>
       <small class="copyright">© 2026 WILLIAM ADRIAN GUERRA MACARENO</small>
