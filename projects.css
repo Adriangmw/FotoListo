@@ -1,0 +1,14 @@
+.projects-section { margin: 1.5rem 0; padding: 1.4rem; border: 1px solid var(--line, #d8d5e1); border-radius: 20px; }
+.projects-section > summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; }
+#projects-root { padding-top: 1rem; }
+#projects-root h3 { margin: 1.4rem 0 .8rem; }
+#projects-root h4 { margin: .3rem 0; }
+#projects-root p { line-height: 1.6; margin: .8rem 0; }
+#projects-root .button { display: inline-flex; width: auto; min-height: 44px; margin: .3rem .4rem .3rem 0; padding: .7rem 1rem; }
+.project-field { display: flex; flex-direction: column; gap: .5rem; margin: 1rem 0; font-weight: 600; }
+.project-field input, .project-field textarea { font: inherit; padding: .7rem; color: inherit; background: transparent; border: 1px solid #999; border-radius: 8px; width: 100%; max-width: 100%; }
+.project-field textarea { min-height: 150px; resize: vertical; }
+.project-pages { list-style: none; padding: 0; }
+.project-page, .project-notes:not(:empty) { margin: 1rem 0; padding: 1rem; border: 1px solid #aaa; border-radius: 12px; overflow-wrap: anywhere; }
+#projects-root[aria-busy=true] { opacity: .75; cursor: progress; }
+@media(max-width: 600px) { .projects-section { padding: 1rem; } #projects-root .button { width: 100%; margin: .3rem 0; } }
