@@ -32,9 +32,9 @@
     try {
       const headers = { 'Content-Type': 'application/json', 'X-FotoListo-Key': owner };
       if (data.id && saved[data.id]?.key) headers['X-Project-Key'] = saved[data.id].key;
-      const response = await fetch('/api/data', { method: 'POST', headers, body: JSON.stringify({ action, ...data }), signal: controller.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+      const response = await fetch('/api/data', { method: 'POST', headers, body: JSON.stringify({ action, ...data }), signal: controller.signal, cache: 'no-store', credentials: 'same-origin', referrerPolicy: 'no-referrer' });
       const result = await response.json().catch(() => ({ error: 'El servidor no está disponible.' }));
-      if (!response.ok) throw new Error(result.error || 'No se pudo completar la operación.');
+      if (!response.ok) throw new Error((typeof result?.error === 'string' && result.error) || (response.status === 401 ? 'Inicia sesión en Vercel para usar la vista previa.' : 'No se pudo completar la operación.'));
       return result;
     } catch (error) { if (error.name === 'AbortError') throw new Error('Se agotó la espera. Reintenta la misma operación; si hay un conflicto, vuelve a abrir el proyecto.'); if (error instanceof TypeError) throw new Error('No hay conexión con el servidor. Reintenta sin salir del formulario. La conversión rápida sigue disponible.'); throw error; }
     finally { clearTimeout(timer); }
