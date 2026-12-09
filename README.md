@@ -1,6 +1,8 @@
-# FotoListo 1.4
+# FotoListo 1.4 · De fotos a PDF
 
-[Aplicación](https://foto-listo.vercel.app/) · [Código](https://github.com/Adriangmw/FotoListo)
+[**Abrir FotoListo**](https://foto-listo.vercel.app/) · [Instalación](#ejecución) · [Pruebas](#pruebas-locales)
+
+Selecciona hasta 15 imágenes JPG o PNG, cambia su orden, gira las que lo necesiten y descarga un PDF A4. Para probar la conversión basta con abrir la aplicación en el navegador y usar imágenes de ejemplo.
 
 FotoListo convierte imágenes en un PDF ordenado y permite conservar la estructura de una entrega entre sesiones. Las fotos y el PDF se procesan en el dispositivo. La nube guarda nombres, secciones, orden, rotaciones y anotaciones. Al cambiar de dispositivo hay que asociar las imágenes de nuevo.
 
@@ -21,3 +23,21 @@ Las conexiones usan TLS con verificación de certificados. Conserva el enlace de
 ## Demostración
 
 Crea una plantilla de dos secciones, genera un proyecto y añade una nota a una página. Cambia el nombre, gira la página y edita la nota. Recarga y verifica la persistencia. Asocia fotos, genera el PDF y revisa el orden. Elimina únicamente los datos de la demostración y verifica su ausencia en ambas bases.
+
+
+## Mapa del código
+
+| Capa | Archivos | Función |
+| --- | --- | --- |
+| Navegador | `index.html`, `app.js`, `pdf.js`, `projects.js` | Selección, preparación del PDF y gestión de proyectos |
+| API en Node.js | `api/data.js`, `server/validation.mjs` | Método POST, origen autorizado, JSON y límite de 64 KiB |
+| Persistencia | `server/service.mjs`, `server/db.mjs` | Operaciones con PostgreSQL y MongoDB mediante TLS |
+| Empaquetado | `scripts/build.mjs`, `vercel.json` | Selección explícita de recursos públicos y configuración de despliegue |
+
+## Pruebas locales
+
+- `pnpm test` incluye pruebas de navegador y de servicio. La suite usa PGlite y MongoMemoryServer para aislar los datos de prueba.
+- `tests/service.test.mjs` cubre permisos de edición, conflictos, reintentos y errores HTTP. `tests/browser.test.mjs` comprueba la interacción desde el navegador.
+- Tras `pnpm build`, revisa que los ocho archivos de `dist/` correspondan a la lista de `scripts/build.mjs`. Mantén las variables de conexión y los certificados fuera de esa carpeta.
+
+Para compartir una demostración, usa la URL principal. Evita mostrar enlaces de edición o nombres de archivo personales en capturas.
