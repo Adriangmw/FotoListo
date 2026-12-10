@@ -6,6 +6,25 @@ Selecciona hasta 15 imágenes JPG o PNG, cambia su orden, gira las que lo necesi
 
 FotoListo convierte imágenes en un PDF ordenado y permite conservar la estructura de una entrega entre sesiones. Las fotos y el PDF se procesan en el dispositivo. La nube guarda nombres, secciones, orden, rotaciones y anotaciones. Al cambiar de dispositivo hay que asociar las imágenes de nuevo.
 
+## Recorrido visual
+
+En esta demostración se cargan tres imágenes de prueba, se coloca la portada al principio y se gira la última imagen 90°. El PDF resultante contiene dos páginas A4 horizontales y una vertical.
+
+![PDF de tres páginas listo para descargar](docs/capturas/pdf.png)
+
+| 1. Selección de archivos | 2. Vista previa |
+| --- | --- |
+| ![Pantalla inicial](docs/capturas/inicio.png) | ![Tres imágenes cargadas](docs/capturas/carga.png) |
+| **3. Orden y rotación** | **4. Proyectos y plantillas** |
+| ![Portada al inicio y última imagen girada](docs/capturas/orden.png) | ![Opciones de gestión de proyectos](docs/capturas/proyectos.png) |
+
+<details>
+<summary>Ver la interfaz en una pantalla de 390 píxeles de ancho</summary>
+
+<img src="docs/capturas/movil.png" alt="Conversión rápida en una vista móvil simulada" width="320">
+
+</details>
+
 ## Arquitectura y privacidad
 
 La interfaz llama a POST /api/data en el mismo origen. El servidor valida solicitudes y claves de acceso. Supabase mantiene proyectos y páginas con relaciones y transacciones. Atlas guarda plantillas de secciones variables y anotaciones. Al crear un proyecto desde una plantilla, el servidor lee Atlas y genera las páginas en PostgreSQL. Cada nota referencia el proyecto y la página por UUID.
