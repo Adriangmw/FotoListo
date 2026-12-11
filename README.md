@@ -8,6 +8,8 @@ FotoListo convierte imágenes en un PDF ordenado y permite conservar la estructu
 
 ## Recorrido visual
 
+[![Demostración animada de la selección, el orden y la conversión a PDF](docs/capturas/recorrido.gif)](docs/capturas/recorrido.gif)
+
 En esta demostración se cargan tres imágenes de prueba, se coloca la portada al principio y se gira la última imagen 90°. El PDF resultante contiene dos páginas A4 horizontales y una vertical.
 
 ![PDF de tres páginas listo para descargar](docs/capturas/pdf.png)
